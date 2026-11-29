@@ -1,5 +1,4 @@
 import { MayaVRMScene } from './vrm_scene.js';
-import { MayaVisionController } from './vision.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- DOM Elements ---
@@ -17,10 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const muteBtn = document.getElementById('mute-btn');
     const clearBtn = document.getElementById('clear-btn');
     const resetCamBtn = document.getElementById('reset-cam-btn');
-    const camBtn = document.getElementById('cam-btn');
-    const visionPip = document.getElementById('vision-pip');
-    const visionVideo = document.getElementById('vision-video');
-    const visionBadge = document.getElementById('vision-badge');
     const toggleChatBtn = document.getElementById('toggle-chat-btn');
 
     const statusBadge = document.getElementById('status-badge');
@@ -280,59 +275,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     resetCamBtn?.addEventListener('click', () => maya3d.resetCamera());
-
-    // --- Live Webcam Vision (Face + Hand Gestures) ---
-    const gestureActionMap = {
-        Open_Palm: { action: 'wave', emotion: 'happy', label: '👋 Wave' },
-        Victory: { action: 'cheer', emotion: 'happy', label: '✌️ Cheer' },
-        Thumb_Up: { action: 'nod', emotion: 'happy', label: '👍 Nod' },
-        ILoveYou: { action: 'shy', emotion: 'relaxed', label: '🤟 Shy' },
-        Pointing_Up: { action: 'think', emotion: 'neutral', label: '☝️ Think' }
-    };
-
-    const vision = new MayaVisionController({
-        onFaceMove: (x, y) => {
-            maya3d.setExternalLookAt(x, y);
-        },
-        onUserExpression: (emotion, intensity) => {
-            if (!isStreaming && !maya3d.activeAction) {
-                setEmotionUI(emotion, Math.round(intensity * 10));
-            }
-        },
-        onGesture: (gestureName) => {
-            const mapped = gestureActionMap[gestureName];
-            if (mapped) {
-                if (visionBadge) visionBadge.textContent = mapped.label;
-                maya3d.triggerAction(mapped.action, 2500);
-                setEmotionUI(mapped.emotion, 8);
-            } else if (visionBadge) {
-                visionBadge.textContent = `✋ ${gestureName}`;
-            }
-        },
-        onStatus: (msg) => {
-            if (visionBadge) visionBadge.textContent = msg;
-        },
-        onError: (err) => {
-            console.error('Vision error:', err);
-            camBtn?.classList.remove('active');
-            if (visionPip) visionPip.style.display = 'none';
-            maya3d.setExternalLookAt(null, null);
-            appendActionPill(`📷 Camera unavailable: ${err.message}`);
-        }
-    });
-
-    camBtn?.addEventListener('click', async () => {
-        if (vision.active) {
-            vision.stop();
-            camBtn.classList.remove('active');
-            if (visionPip) visionPip.style.display = 'none';
-            maya3d.setExternalLookAt(null, null);
-        } else {
-            camBtn.classList.add('active');
-            if (visionPip) visionPip.style.display = 'block';
-            await vision.start(visionVideo);
-        }
-    });
 
     document.querySelectorAll('.action-chip').forEach((btn) => {
         btn.addEventListener('click', () => {

@@ -35,7 +35,6 @@ export class MayaVRMScene {
         // Look-at target
         this.lookAtTarget = new THREE.Object3D();
         this.mouseNDC = new THREE.Vector2(0, 0);
-        this.externalLook = null; // { x, y } from webcam face tracking when active
 
         // Default camera framing (computed after VRM loads)
         this.defaultCamPos = new THREE.Vector3(0.35, 1.42, 1.75);
@@ -275,17 +274,6 @@ export class MayaVRMScene {
         }
     }
 
-    setExternalLookAt(x, y) {
-        if (x === null || y === null) {
-            this.externalLook = null;
-        } else {
-            this.externalLook = {
-                x: Math.max(-1, Math.min(1, x)),
-                y: Math.max(-1, Math.min(1, y))
-            };
-        }
-    }
-
     triggerAction(actionName, durationMs = 2600) {
         if (!actionName) return;
         this.activeAction = actionName.toLowerCase();
@@ -483,11 +471,9 @@ export class MayaVRMScene {
     }
 
     _updateLookAt() {
-        const lx = this.externalLook ? this.externalLook.x : this.mouseNDC.x;
-        const ly = this.externalLook ? this.externalLook.y : this.mouseNDC.y;
-        const targetX = lx * 0.75;
-        const targetY = 1.42 + ly * 0.4;
-        this.lookAtTarget.position.lerp(new THREE.Vector3(targetX, targetY, 2.0), 0.12);
+        const targetX = this.mouseNDC.x * 0.65;
+        const targetY = 1.42 + this.mouseNDC.y * 0.35;
+        this.lookAtTarget.position.lerp(new THREE.Vector3(targetX, targetY, 2.0), 0.08);
     }
 
     _animate() {
