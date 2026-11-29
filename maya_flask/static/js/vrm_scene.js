@@ -19,6 +19,7 @@ export class MayaVRMScene {
         this.targetEmotion = 'neutral';
         this.emotionIntensity = 0.55;
         this.isSpeaking = false;
+        this.keyboardOpen = false;
 
         // Active one-shot action ('wave' | 'shy' | 'cheer' | 'nod' | null)
         this.activeAction = null;
@@ -216,12 +217,12 @@ export class MayaVRMScene {
         const aspect = w / h;
 
         if (isMobile) {
-            const isKeyboardOpen = h < 580 || (window.visualViewport && window.visualViewport.height < window.screen.height * 0.68);
-            if (isKeyboardOpen) {
-                // Frame Maya's face & shoulders when the mobile keyboard shrinks the viewport
-                const faceTargetY = headPos.y - 0.14;
+            const isKeyboard = this.keyboardOpen || h < 560 || (window.visualViewport && window.visualViewport.height < window.screen.height * 0.68);
+            if (isKeyboard) {
+                // Frame Maya's full head, hair & shoulders comfortably above the compact input bar
+                const faceTargetY = headPos.y - 0.06;
                 this.defaultTarget.set(0, faceTargetY, 0);
-                this.defaultCamPos.set(0, faceTargetY + 0.04, 1.55);
+                this.defaultCamPos.set(0, faceTargetY + 0.02, 2.05);
             } else {
                 const targetY = headPos.y - 0.56;
                 const mobileDist = aspect < 0.65 ? 3.45 : 2.85;
@@ -271,6 +272,11 @@ export class MayaVRMScene {
 
     setState(newState) {
         this.state = newState;
+    }
+
+    setKeyboardOpen(open) {
+        this.keyboardOpen = Boolean(open);
+        this._frameCameraToModel();
     }
 
     setEmotion(emotion, intensity = 0.65) {

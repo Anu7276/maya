@@ -254,6 +254,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- 5. Event Listeners ---
+    chatInput.addEventListener('focus', () => {
+        if (window.matchMedia('(max-width: 768px)').matches) {
+            document.body.classList.add('keyboard-open');
+            maya3d.setKeyboardOpen(true);
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                maya3d.setKeyboardOpen(true);
+            }, 250);
+        }
+    });
+
+    chatInput.addEventListener('blur', () => {
+        setTimeout(() => {
+            if (document.activeElement !== chatInput) {
+                document.body.classList.remove('keyboard-open');
+                maya3d.setKeyboardOpen(false);
+            }
+        }, 150);
+    });
+
     chatInput.addEventListener('input', () => {
         chatInput.style.height = 'auto';
         chatInput.style.height = `${Math.min(chatInput.scrollHeight, 110)}px`;

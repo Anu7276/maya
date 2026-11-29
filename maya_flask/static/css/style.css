@@ -557,32 +557,59 @@ html, body {
 }
 
 /* Mobile Keyboard Open (Compact Chat so Maya's face stays visible) */
-@media (max-width: 768px) and (max-height: 580px) {
-    .chat-box-overlay {
-        height: 36vh;
-        min-height: 120px;
-        max-height: 170px;
+@media (max-width: 768px) {
+    body.keyboard-open .chat-box-overlay {
+        height: auto;
+        min-height: 0;
+        max-height: 120px;
         bottom: 8px;
     }
 
-    .chat-header-minimal {
-        padding: 7px 12px 6px;
+    body.keyboard-open .chat-header-minimal,
+    body.keyboard-open .action-chips-bar {
+        display: none;
     }
 
-    .messages-container-mini {
-        padding: 6px 10px;
+    body.keyboard-open .messages-container-mini {
+        max-height: 52px;
+        padding: 6px 10px 2px;
     }
 
+    body.keyboard-open .input-section-mini {
+        padding: 6px 10px 8px;
+        border-top: none;
+    }
+
+    body.keyboard-open .subtitles-overlay {
+        bottom: 132px;
+    }
+}
+
+@media (max-width: 768px) and (max-height: 580px) {
+    .chat-box-overlay {
+        height: auto;
+        min-height: 0;
+        max-height: 120px;
+        bottom: 8px;
+    }
+
+    .chat-header-minimal,
     .action-chips-bar {
         display: none;
     }
 
+    .messages-container-mini {
+        max-height: 52px;
+        padding: 6px 10px 2px;
+    }
+
     .input-section-mini {
         padding: 6px 10px 8px;
+        border-top: none;
     }
 
     .subtitles-overlay {
-        bottom: calc(36vh + 16px);
+        bottom: 132px;
     }
 }
 
