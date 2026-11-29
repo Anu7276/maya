@@ -3,40 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maya - Premium AI Assistant</title>
+    <title>Maya 3D - AI Companion</title>
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <!-- PixiJS -->
-    <script src="https://pixijs.download/v8.1.5/pixi.min.js"></script>
+
+    <!-- Three.js & @pixiv/three-vrm Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+            "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.5/lib/three-vrm.module.min.js"
+        }
+    }
+    </script>
 </head>
 <body>
-    <!-- PixiJS Canvas Container -->
-    <div id="pixi-container"></div>
+    <!-- 3D Three.js / VRM Canvas Container -->
+    <div id="vrm-container"></div>
 
     <!-- Loading Overlay -->
     <div id="loading-overlay">
         <div class="loader-content">
-            <div class="maya-logo-large">Maya</div>
+            <div class="maya-logo-large">Maya 3D</div>
             <div class="loading-bar-container">
                 <div id="loading-bar-fill"></div>
             </div>
-            <div id="loading-progress-text">Initializing neural networks...</div>
+            <div id="loading-progress-text">Loading 3D VRM model...</div>
         </div>
     </div>
 
     <!-- UI Overlay -->
     <div class="maya-app-overlay">
-        <!-- Sidebar -->
-        <aside class="chat-box-overlay">
+        <!-- Sidebar Chat Panel -->
+        <aside class="chat-box-overlay" id="chat-sidebar">
             <header class="chat-header-minimal">
                 <div class="maya-name-mini">Maya</div>
                 <div class="header-actions">
-
-                    <button class="icon-btn-mini" id="mute-btn" title="Mute">
+                    <button class="icon-btn-mini" id="reset-cam-btn" title="Reset Camera">
+                        <i class="fa-solid fa-crosshairs"></i>
+                    </button>
+                    <button class="icon-btn-mini" id="mute-btn" title="Mute Voice">
                         <i class="fa-solid fa-volume-high"></i>
                     </button>
                     <button class="icon-btn-mini" id="clear-btn" title="Clear Chat">
@@ -49,18 +60,24 @@
             </header>
 
             <div class="messages-container-mini" id="chat-messages">
-                <div class="empty-state-mini">
-                    <p>Welcome back. I am Maya, your intelligent partner. How may I assist you today?</p>
+                <div class="message-bubble maya-message">
+                    Hello! मैं Maya हूँ।
                 </div>
             </div>
 
             <div class="input-section-mini">
+                <div class="action-chips-bar" id="action-chips-bar">
+                    <button type="button" class="action-chip" data-action="wave">👋 Wave</button>
+                    <button type="button" class="action-chip" data-action="shy">🥺 Shy</button>
+                    <button type="button" class="action-chip" data-action="cheer">✨ Cheer</button>
+                    <button type="button" class="action-chip" data-action="nod">💁‍♀️ Nod</button>
+                </div>
                 <form id="chat-form" class="input-wrap-mini">
                     <textarea id="chat-input" class="chat-input-mini" placeholder="Talk to Maya..." rows="1"></textarea>
-                    <button type="button" class="action-btn-mini" id="mic-btn">
+                    <button type="button" class="action-btn-mini" id="mic-btn" title="Voice Input">
                         <i class="fa-solid fa-microphone"></i>
                     </button>
-                    <button type="submit" class="action-btn-mini" id="send-btn" style="display:none;">
+                    <button type="submit" class="action-btn-mini" id="send-btn" title="Send" style="display:none;">
                         <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </form>
@@ -77,8 +94,8 @@
             <div class="diagnostics-toggle" id="diag-toggle" title="Neural Diagnostics">
                 <i class="fa-solid fa-microchip"></i>
             </div>
-            <div class="status-badge-mini" id="status-badge">Online</div>
-            <div class="emotion-badge-mini" id="emotion-badge">😊 neutral</div>
+            <div class="status-badge-mini" id="status-badge">IDLE</div>
+            <div class="emotion-badge-mini" id="emotion-badge">😊 NEUTRAL</div>
         </div>
 
         <!-- Neural Diagnostics Panel -->
@@ -101,9 +118,7 @@
                     <span class="diag-label-mini">Last Tool</span>
                     <span class="diag-value-mini" id="diag-last-tool">-</span>
                 </div>
-                <div class="diag-plugin-trace" id="diag-plugin-trace">
-                    <!-- Dynamic trace entries -->
-                </div>
+                <div class="diag-plugin-trace" id="diag-plugin-trace"></div>
                 <div class="diag-item">
                     <span class="diag-label">Token Stream</span>
                     <span class="diag-value" id="diag-tokens">0</span>
@@ -112,26 +127,7 @@
         </div>
     </div>
 
-    <!-- API Key Modal -->
-    <div id="key-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3><i class="fa-solid fa-key"></i> Groq API Key Settings</h3>
-                <button class="icon-btn-mini" id="close-key-modal" title="Close"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <p class="modal-desc">Enter your Groq API key (`gsk_...`) to activate Maya's AI. Key is stored locally in your browser and is optional if set on server.</p>
-            <div class="modal-input-wrap">
-                <input type="password" id="api-key-input" placeholder="gsk_..." class="modal-input" autocomplete="off" />
-                <button id="toggle-key-vis" class="icon-btn-mini" type="button" title="Toggle visibility"><i class="fa-solid fa-eye"></i></button>
-            </div>
-            <div class="modal-actions">
-                <button id="save-key-btn" class="modal-btn-primary" type="button">Save Key</button>
-                <button id="clear-key-btn" class="modal-btn-secondary" type="button">Clear</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Application Script -->
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
