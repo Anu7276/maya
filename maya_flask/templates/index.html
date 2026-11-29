@@ -44,6 +44,9 @@
             <header class="chat-header-minimal">
                 <div class="maya-name-mini">Maya</div>
                 <div class="header-actions">
+                    <button class="icon-btn-mini" id="cam-btn" title="Live Camera Vision (Face &amp; Gestures)">
+                        <i class="fa-solid fa-video"></i>
+                    </button>
                     <button class="icon-btn-mini" id="reset-cam-btn" title="Reset Camera">
                         <i class="fa-solid fa-crosshairs"></i>
                     </button>
@@ -87,6 +90,12 @@
         <!-- Subtitles -->
         <div class="subtitles-overlay" id="subtitles-container" style="display: none;">
             <div class="subtitles-text" id="subtitles-text"></div>
+        </div>
+
+        <!-- Live Vision PiP Preview -->
+        <div class="vision-pip" id="vision-pip" style="display: none;">
+            <video id="vision-video" autoplay playsinline muted></video>
+            <div class="vision-badge" id="vision-badge">Live Vision</div>
         </div>
 
         <!-- Status & Emotion Badges -->

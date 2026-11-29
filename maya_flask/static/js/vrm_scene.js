@@ -35,6 +35,7 @@ export class MayaVRMScene {
         // Look-at target
         this.lookAtTarget = new THREE.Object3D();
         this.mouseNDC = new THREE.Vector2(0, 0);
+        this.externalLook = null; // { x, y } from webcam face tracking when active
 
         // Default camera framing (computed after VRM loads)
         this.defaultCamPos = new THREE.Vector3(0.35, 1.42, 1.75);
@@ -274,6 +275,17 @@ export class MayaVRMScene {
         }
     }
 
+    setExternalLookAt(x, y) {
+        if (x === null || y === null) {
+            this.externalLook = null;
+        } else {
+            this.externalLook = {
+                x: Math.max(-1, Math.min(1, x)),
+                y: Math.max(-1, Math.min(1, y))
+            };
+        }
+    }
+
     triggerAction(actionName, durationMs = 2600) {
         if (!actionName) return;
         this.activeAction = actionName.toLowerCase();
@@ -359,6 +371,12 @@ export class MayaVRMScene {
             pose.head = { x: Math.sin(this.actionTimer * 8.0) * 0.16, y: 0, z: 0.04 };
             pose.rightUpperArm = { x: -0.15, y: -0.15, z: 1.12 };
             pose.rightLowerArm = { x: -0.15, y: -0.65, z: -0.22 };
+        } else if (this.activeAction === 'think') {
+            pose.rightUpperArm = { x: -0.45, y: -0.2, z: 0.85 };
+            pose.rightLowerArm = { x: -0.2, y: -1.25, z: -0.65 };
+            pose.rightHand = { x: 0.15, y: 0, z: -0.1 };
+            pose.head = { x: -0.06, y: 0.08, z: 0.12 };
+            pose.spine.x = 0.03;
         } else if (this.state === 'thinking') {
             pose.rightUpperArm = { x: -0.45, y: -0.2, z: 0.85 };
             pose.rightLowerArm = { x: -0.2, y: -1.25, z: -0.65 };
@@ -465,9 +483,11 @@ export class MayaVRMScene {
     }
 
     _updateLookAt() {
-        const targetX = this.mouseNDC.x * 0.65;
-        const targetY = 1.42 + this.mouseNDC.y * 0.35;
-        this.lookAtTarget.position.lerp(new THREE.Vector3(targetX, targetY, 2.0), 0.08);
+        const lx = this.externalLook ? this.externalLook.x : this.mouseNDC.x;
+        const ly = this.externalLook ? this.externalLook.y : this.mouseNDC.y;
+        const targetX = lx * 0.75;
+        const targetY = 1.42 + ly * 0.4;
+        this.lookAtTarget.position.lerp(new THREE.Vector3(targetX, targetY, 2.0), 0.12);
     }
 
     _animate() {
