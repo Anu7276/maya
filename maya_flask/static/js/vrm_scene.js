@@ -132,6 +132,10 @@ export class MayaVRMScene {
             this._frameCameraToModel();
         });
 
+        window.visualViewport?.addEventListener('resize', () => {
+            this._frameCameraToModel();
+        });
+
         window.addEventListener('pointermove', (e) => {
             this.mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
             this.mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -207,14 +211,23 @@ export class MayaVRMScene {
         else chestPos.set(0, 1.2, 0);
 
         const isMobile = window.matchMedia('(max-width: 768px)').matches;
-        const aspect = (this.container.clientWidth || window.innerWidth) /
-                       (this.container.clientHeight || window.innerHeight);
+        const w = this.container.clientWidth || window.innerWidth;
+        const h = this.container.clientHeight || window.innerHeight;
+        const aspect = w / h;
 
         if (isMobile) {
-            const targetY = headPos.y - 0.56;
-            const mobileDist = aspect < 0.65 ? 3.45 : 2.85;
-            this.defaultTarget.set(0, targetY, 0);
-            this.defaultCamPos.set(0, targetY + 0.12, mobileDist);
+            const isKeyboardOpen = h < 580 || (window.visualViewport && window.visualViewport.height < window.screen.height * 0.68);
+            if (isKeyboardOpen) {
+                // Frame Maya's face & shoulders when the mobile keyboard shrinks the viewport
+                const faceTargetY = headPos.y - 0.14;
+                this.defaultTarget.set(0, faceTargetY, 0);
+                this.defaultCamPos.set(0, faceTargetY + 0.04, 1.55);
+            } else {
+                const targetY = headPos.y - 0.56;
+                const mobileDist = aspect < 0.65 ? 3.45 : 2.85;
+                this.defaultTarget.set(0, targetY, 0);
+                this.defaultCamPos.set(0, targetY + 0.12, mobileDist);
+            }
         } else {
             const focusY = THREE.MathUtils.lerp(chestPos.y, headPos.y, 0.65);
             this.defaultTarget.set(-0.22, focusY, 0);
