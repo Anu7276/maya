@@ -219,10 +219,10 @@ export class MayaVRMScene {
         if (isMobile) {
             const isKeyboard = this.keyboardOpen || h < 560 || (window.visualViewport && window.visualViewport.height < window.screen.height * 0.68);
             if (isKeyboard) {
-                // Frame Maya's full head, hair & shoulders comfortably above the compact input bar
-                const faceTargetY = headPos.y - 0.06;
+                // Aim slightly above head so Maya's full head & hair sit lower, clear of the top bar
+                const faceTargetY = headPos.y + 0.08;
                 this.defaultTarget.set(0, faceTargetY, 0);
-                this.defaultCamPos.set(0, faceTargetY + 0.02, 2.05);
+                this.defaultCamPos.set(0, faceTargetY + 0.04, 2.25);
             } else {
                 const targetY = headPos.y - 0.56;
                 const mobileDist = aspect < 0.65 ? 3.45 : 2.85;
